@@ -102,5 +102,23 @@ public class CrowdPlacer : BaseUnityPlugin
         return true;
     }
 
-    static void Say(string text) => SystemMessage.DisplayInfoText(text, 4f);
+    // This TaleSpire build has no SystemMessage.DisplayInfoText (only modal dialogs), so the plugin shows its own
+    // line at the top of the screen for a few seconds, and logs it.
+    static string _note;
+    static float _noteUntil;
+    static GUIStyle _style;
+
+    void Say(string text)
+    {
+        Logger.LogInfo(text);
+        _note = text;
+        _noteUntil = Time.realtimeSinceStartup + 4f;
+    }
+
+    void OnGUI()
+    {
+        if (_note == null || Time.realtimeSinceStartup > _noteUntil) return;
+        _style ??= new GUIStyle(GUI.skin.box) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
+        GUI.Box(new Rect(Screen.width / 2f - 300f, 60f, 600f, 40f), _note, _style);
+    }
 }
